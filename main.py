@@ -29,10 +29,20 @@ def main() -> None:
     if args.verbose:
         print(f"User prompt: {args.user_prompt}\n")
 
-    generate_content(client, messages, args.verbose)
+    success = False
+    for _ in range(20):
+        result_no_messages = generate_content(client, messages, args.verbose)
+        if result_no_messages:
+            print(result_no_messages)
+            success = True
+            break
+
+    if not success:
+        print("Error: Maximum iterations reached without a final answer.")
+        exit(1)
 
 
-def generate_content(client: OpenAI, messages: list, verbose: bool) -> None:
+def generate_content(client: OpenAI, messages: list, verbose: bool) -> str:
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
@@ -43,6 +53,7 @@ def generate_content(client: OpenAI, messages: list, verbose: bool) -> None:
 
 
     message = response.choices[0].message
+    messages.append(message)
     if message.tool_calls is not None:
         for tool_call in message.tool_calls:
             result_message = call_function(tool_call, verbose)
@@ -50,6 +61,10 @@ def generate_content(client: OpenAI, messages: list, verbose: bool) -> None:
                 raise Exception("content key is empty")
             if verbose:
                 print(f"-> {result_message['content']}")
+            messages.append(result_message)
+    else:
+        return message.content
+    
 
 
 
