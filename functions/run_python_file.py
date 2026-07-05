@@ -1,6 +1,32 @@
-
 import os
 import subprocess
+
+schema_run_python_file = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "Executes a Python file at the given path with optional arguments and returns its output.",  
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "The path to the file to execute, relative to the working directory.",  
+                },
+                "args": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Optional list of command-line arguments to pass to the Python script.",
+                }
+            },
+            "required": ["file_path"],
+        },
+    },
+}
+
+
 def run_python_file(working_directory: str, file_path: str, args: list[str] | None = None) -> str:
     try:
         abs_working_dir = os.path.abspath(working_directory) #convert to absolute path

@@ -1,4 +1,27 @@
 import os
+
+schema_write_file = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Writes or overwrites a file at the given path with the provided content.",  
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "The path to the file to write, relative to the working directory.",  
+                },
+                "content": {
+                    "type": "string",
+                    "description": "The text content to write into the file.",
+                }
+            },
+            "required": ["file_path","content"],
+        },
+    },
+}
+
 def write_file(working_directory: str, file_path: str, content: str) -> str:
     try:
         abs_working_dir = os.path.abspath(working_directory) #convert to absolute path
